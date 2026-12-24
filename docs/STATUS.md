@@ -5,6 +5,6 @@ Reuse candidate for other event tools: a synthetic attendee, role and expected e
 
 ## Handover · 24 December 2026
 
-Reviewed source at 08174de50b. Latest change at that point — Refresh replay assets after deployment. This describes repository history only. Confirm live state separately if relevant.
+reports.js uses csv-cell.js for CSV and spreadsheet text. Keep it in scripts/build.mjs and the service worker cache. The Node export tests and static packaging passed locally. Confirm the full suite in CI and check offline loading.
 
-For the next change record the affected path, verified result and any remaining blocker here. Keep this section short.
+Portable CSV cells v1 is vendored for independent deployment. Compare updates with the [reference implementation](https://github.com/elliottbrown77-cpu/ukafwsa-isssc/blob/main/csv-cell.js) and run the same cell cases before adopting a revision. Keep role checks, queries and field lists local.

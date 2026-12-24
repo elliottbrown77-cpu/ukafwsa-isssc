@@ -1,7 +1,17 @@
+import { csvCell, spreadsheetText } from './csv-cell.js';
 export const REPORTS={master:'Master attendees',hotels:'Hotel allocations',lift_passes:'Lift passes',equipment:'Equipment hire',lessons:'Lessons',transport:'Transport'};
 export const label=k=>k.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
-export function safeCell(value){const s=value==null?'':typeof value==='object'?JSON.stringify(value):String(value);return /^[\s\uFEFF]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s)?"'"+s:s;}
-export function toCSV(rows,columns){return '\uFEFF'+[columns.map(label),...rows.map(r=>columns.map(c=>safeCell(r[c])))].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');}
+function cellValue(value) {
+  return value != null && typeof value === 'object' ? JSON.stringify(value) : value;
+}
+export function safeCell(value) {
+  return spreadsheetText(cellValue(value));
+}
+export function toCSV(rows, columns) {
+  const header = columns.map(key => csvCell(label(key), true)).join(',');
+  const lines = rows.map(row => columns.map(key => csvCell(cellValue(row[key]), true)).join(','));
+  return '\uFEFF' + [header, ...lines].join('\r\n');
+}
 export function sortRows(rows,key,asc=true){return [...rows].sort((a,b)=>String(a[key]??'').localeCompare(String(b[key]??''),undefined,{numeric:true})*(asc?1:-1));}
 export async function workbookBuffer(ExcelJS,sheets){const book=new ExcelJS.Workbook();book.creator='ISSSC';for(const {name,rows,columns} of sheets){const sheet=book.addWorksheet(name.slice(0,31));sheet.columns=columns.map(key=>({header:label(key),key,width:24}));rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(c=>[c,typeof row[c]==='number'?row[c]:safeCell(row[c])]))));sheet.views=[{state:'frozen',ySplit:1}];sheet.autoFilter={from:{row:1,column:1},to:{row:Math.max(rows.length+1,1),column:columns.length}};sheet.getRow(1).font={bold:true};}return book.xlsx.writeBuffer();}
 function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
