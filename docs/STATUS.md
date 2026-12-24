@@ -5,6 +5,6 @@ Reuse candidate for other event tools: a synthetic attendee, role and expected e
 
 ## Handover · 24 December 2026
 
-Reviewed source at 08174de50b. Latest change at that point — Refresh replay assets after deployment. This describes repository history only. Confirm live state separately if relevant.
+Reports use workbook.js with the local labels and text policy. Room requests and inventory use field-search.js. Keep the new modules in the build and service worker. The local workbook round trip and static build passed. Check offline loading in a browser.
 
-For the next change record the affected path, verified result and any remaining blocker here. Keep this section short.
+Portable helpers are stored locally for independent releases. Compare csv-cell.js and field-search.js against the [reference revision](https://github.com/elliottbrown77-cpu/ukafwsa-isssc/tree/main) before adopting changes. Run matching tests in both projects.
