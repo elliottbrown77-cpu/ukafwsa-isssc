@@ -5,6 +5,6 @@ Reuse candidate for other event tools: a synthetic attendee, role and expected e
 
 ## Handover · 24 December 2026
 
-reports.js uses csv-cell.js for CSV and spreadsheet text. Keep it in scripts/build.mjs and the service worker cache. The Node export tests and static packaging passed locally. Confirm the full suite in CI and check offline loading.
+Reports use workbook.js with the local labels and text policy. Room requests and inventory use field-search.js. Keep the new modules in the build and service worker. The local workbook round trip and static build passed. Check offline loading in a browser.
 
-Portable CSV cells v1 is vendored for independent deployment. Compare updates with the [reference implementation](https://github.com/elliottbrown77-cpu/ukafwsa-isssc/blob/main/csv-cell.js) and run the same cell cases before adopting a revision. Keep role checks, queries and field lists local.
+Portable helpers are stored locally for independent releases. Compare csv-cell.js and field-search.js against the [reference revision](https://github.com/elliottbrown77-cpu/ukafwsa-isssc/tree/main) before adopting changes. Run matching tests in both projects.

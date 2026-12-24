@@ -1,3 +1,4 @@
+import { buildWorkbook } from './workbook.js';
 import { csvCell, spreadsheetText } from './csv-cell.js';
 export const REPORTS={master:'Master attendees',hotels:'Hotel allocations',lift_passes:'Lift passes',equipment:'Equipment hire',lessons:'Lessons',transport:'Transport'};
 export const label=k=>k.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
@@ -13,7 +14,9 @@ export function toCSV(rows, columns) {
   return '\uFEFF' + [header, ...lines].join('\r\n');
 }
 export function sortRows(rows,key,asc=true){return [...rows].sort((a,b)=>String(a[key]??'').localeCompare(String(b[key]??''),undefined,{numeric:true})*(asc?1:-1));}
-export async function workbookBuffer(ExcelJS,sheets){const book=new ExcelJS.Workbook();book.creator='ISSSC';for(const {name,rows,columns} of sheets){const sheet=book.addWorksheet(name.slice(0,31));sheet.columns=columns.map(key=>({header:label(key),key,width:24}));rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(c=>[c,typeof row[c]==='number'?row[c]:safeCell(row[c])]))));sheet.views=[{state:'frozen',ySplit:1}];sheet.autoFilter={from:{row:1,column:1},to:{row:Math.max(rows.length+1,1),column:columns.length}};sheet.getRow(1).font={bold:true};}return book.xlsx.writeBuffer();}
+export function workbookBuffer(ExcelJS, sheets) {
+  return buildWorkbook(ExcelJS, sheets, { creator: 'ISSSC', label, safeCell });
+}
 function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function createReports({client,eventId,getProfile,escapeHtml:h,toast,openAttendee}){
  const state={report:'',rows:[],columns:[],selected:[],permissions:[],filters:{},sort:'surname',asc:true,loading:false,generation:0};

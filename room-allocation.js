@@ -1,3 +1,4 @@
+import { fieldMatcher } from './field-search.js';
 export function createRoomAllocator({client,eventId,getProfile,escapeHtml,toast,isTest=false,eventStart='2027-01-29',eventEnd='2027-02-06'}){
   const h=escapeHtml;
   const state={requests:[],rooms:[],allocations:[],locations:[],attendees:[],suggestions:[],view:'queue',status:'active',hotel:'all',query:'',selectedRequestId:null,selectedRoomId:null,manualRequestId:null,roomEditorId:null,loading:false,synced:false};
@@ -67,12 +68,12 @@ export function createRoomAllocator({client,eventId,getProfile,escapeHtml,toast,
   }
 
   function queueRows(){
-    const term=state.query.trim().toLowerCase();
+    const matches=fieldMatcher(state.query);
     return state.requests.filter(r=>{
       const active=r.source_active&&r.allocation_status!=='cancelled';
       const statusOk=state.status==='all'||(state.status==='active'?active:r.allocation_status===state.status);
       const hotelOk=state.hotel==='all'||String(r.hotel_preference||'').toLowerCase().includes(state.hotel.toLowerCase());
-      const queryOk=!term||[r.display_name,r.email,r.organisation_name,r.category,r.hotel_preference].some(v=>String(v||'').toLowerCase().includes(term));
+      const queryOk=matches([r.display_name,r.email,r.organisation_name,r.category,r.hotel_preference]);
       return statusOk&&hotelOk&&queryOk;
     });
   }
@@ -103,8 +104,8 @@ export function createRoomAllocator({client,eventId,getProfile,escapeHtml,toast,
   }
 
   function inventoryRows(){
-    const term=state.query.trim().toLowerCase();
-    return state.rooms.filter(r=>(state.hotel==='all'||locationName(r.location_id)===state.hotel)&&(!term||[locationName(r.location_id),r.room_reference,r.room_number,r.room_type_label,r.reserved_for].some(v=>String(v||'').toLowerCase().includes(term))));
+    const matches=fieldMatcher(state.query);
+    return state.rooms.filter(r=>(state.hotel==='all'||locationName(r.location_id)===state.hotel)&&(matches([locationName(r.location_id),r.room_reference,r.room_number,r.room_type_label,r.reserved_for])));
   }
   function inventoryMarkup(){
     const rows=inventoryRows();
